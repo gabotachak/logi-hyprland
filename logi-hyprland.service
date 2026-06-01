@@ -1,0 +1,12 @@
+[Unit]
+Description=Logitech M720 gesture → Hyprland workspace switcher
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/Repos/logi-hyprland/mouse_gestures.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
