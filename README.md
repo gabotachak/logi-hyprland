@@ -7,7 +7,7 @@
 [![Mouse](https://img.shields.io/badge/mouse-Logitech%20M720-darkgray?logo=logitech&logoColor=white)](https://www.logitech.com)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Mouse gesture daemon que mapea el **botón gesture del Logitech M720** a cambio de workspaces en **Hyprland / Omarchy**.
+Mouse gesture daemon que mapea el **botón gesture del Logitech M720** a cambio de workspaces en **Hyprland**.
 
 Sin dependencias de Logitech Options, sin X11, puro evdev en Wayland.
 
@@ -15,24 +15,16 @@ Sin dependencias de Logitech Options, sin X11, puro evdev en Wayland.
 
 ## ¿Cómo funciona?
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                      M720 (evdev)                        │
-│                                                          │
-│  [Gesture BTN pressed]  ──→  start tracking REL_X       │
-│  [Mouse moved left]     ──→  x_accum  -= delta           │
-│  [Mouse moved right]    ──→  x_accum  += delta           │
-│  [Gesture BTN released] ──→  evaluate gesture            │
-└────────────────────────────────┬────────────────────────┘
-                                 │
-              ┌──────────────────┴──────────────────┐
-              │                                     │
-     x > +80px (→)                        x < -80px (←)
-              │                                     │
-    hyprctl dispatch                     hyprctl dispatch
-    workspace e+1                        workspace e-1
-              │                                     │
-         [ next WS ]                          [ prev WS ]
+```mermaid
+flowchart TD
+    A([Gesture BTN presionado]) --> B[Acumular movimientos REL_X]
+    B --> C([Gesture BTN soltado])
+    C --> D{¿Threshold alcanzado?}
+    D -->|x > +80px| E["hyprctl dispatch workspace e+1"]
+    D -->|x < -80px| F["hyprctl dispatch workspace e-1"]
+    D -->|sin threshold| G[ignorar]
+    E --> H[Workspace siguiente →]
+    F --> I[← Workspace anterior]
 ```
 
 El daemon corre como **servicio systemd de usuario**, se inicia con la sesión gráfica y se reinicia automáticamente si falla.
